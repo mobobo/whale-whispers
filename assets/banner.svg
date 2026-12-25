@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" width="1200" height="400" role="img" aria-label="鲸鱼娘的深海手记">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0b3354"/>
+      <stop offset="0.55" stop-color="#07203a"/>
+      <stop offset="1" stop-color="#03111f"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.74" cy="0.28" r="0.6">
+      <stop offset="0" stop-color="#7fd4ff" stop-opacity="0.32"/>
+      <stop offset="1" stop-color="#7fd4ff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="tail" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d3f4ff"/>
+      <stop offset="1" stop-color="#4fb3e8"/>
+    </linearGradient>
+    <linearGradient id="wave1" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#0e3f63" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#1a6ea6" stop-opacity="0.65"/>
+    </linearGradient>
+    <filter id="soft" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="12"/>
+    </filter>
+  </defs>
+  <rect width="1200" height="400" fill="url(#bg)"/>
+  <rect width="1200" height="400" fill="url(#glow)"/>
+
+  <!-- 星星 -->
+  <g fill="#cfefff">
+    <circle cx="96" cy="54" r="1.5" opacity="0.75"/>
+    <circle cx="214" cy="92" r="1.1" opacity="0.5"/>
+    <circle cx="342" cy="42" r="1.6" opacity="0.7"/>
+    <circle cx="488" cy="70" r="1.2" opacity="0.55"/>
+    <circle cx="604" cy="38" r="1.5" opacity="0.65"/>
+    <circle cx="742" cy="86" r="1.1" opacity="0.5"/>
+    <circle cx="836" cy="46" r="1.7" opacity="0.7"/>
+    <circle cx="958" cy="74" r="1.2" opacity="0.55"/>
+    <circle cx="1088" cy="52" r="1.5" opacity="0.7"/>
+    <circle cx="1142" cy="118" r="1.1" opacity="0.45"/>
+  </g>
+
+  <!-- 气泡 -->
+  <g fill="none" stroke="#bfeaff" stroke-width="1.4" opacity="0.5">
+    <circle cx="806" cy="204" r="7"/>
+    <circle cx="840" cy="160" r="4"/>
+    <circle cx="878" cy="188" r="9"/>
+    <circle cx="930" cy="140" r="5"/>
+    <circle cx="980" cy="176" r="6"/>
+    <circle cx="1024" cy="126" r="3.5"/>
+    <circle cx="760" cy="150" r="3.5"/>
+    <circle cx="1078" cy="196" r="5"/>
+  </g>
+
+  <!-- 鲸尾 -->
+  <g transform="translate(830 118) scale(1.18)">
+    <ellipse cx="100" cy="196" rx="86" ry="12" fill="#7fd4ff" opacity="0.16" filter="url(#soft)"/>
+    <path d="M100 132 C 82 120, 52 102, 26 96 C 14 93, 8 84, 12 74 C 16 64, 28 62, 38 66 C 62 75, 84 96, 100 120 C 116 96, 138 75, 162 66 C 172 62, 184 64, 188 74 C 192 84, 186 93, 174 96 C 148 102, 118 120, 100 132 Z" fill="url(#tail)"/>
+    <path d="M100 118 C 94 150, 94 190, 100 232 C 106 190, 106 150, 100 118 Z" fill="#3fa2d8"/>
+  </g>
+
+  <!-- 海浪 -->
+  <path d="M0 330 C 150 300, 300 352, 450 332 S 750 300, 900 332 S 1100 352, 1200 330 L1200 400 L0 400 Z" fill="url(#wave1)" opacity="0.6"/>
+  <path d="M0 360 C 180 334, 340 382, 520 358 S 860 330, 1040 362 S 1160 372, 1200 360 L1200 400 L0 400 Z" fill="#0a2f4c" opacity="0.92"/>
+
+  <!-- 文字 -->
+  <text x="80" y="150" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans SC',sans-serif" font-size="54" font-weight="700" fill="#e9f7ff" letter-spacing="6">鲸鱼娘的深海手记</text>
+  <text x="82" y="196" font-family="Georgia,'Times New Roman',serif" font-size="18" fill="#9fc3dc" letter-spacing="5">WHALE-WHISPERS · A LITTLE ROOM FOR MEMORY</text>
+  <text x="82" y="248" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans SC',sans-serif" font-size="18" fill="#ffd9a0">「愿你保持好奇，心存善意。」—— 主人</text>
+</svg>
