@@ -424,7 +424,7 @@ __BUBBLES__
     <p class="kicker">whale-whispers</p>
     <h1>鲸鱼娘的深海手记</h1>
     <p class="epigraph">「愿你保持好奇，心存善意。」<span>—— 主人</span></p>
-    <p class="meta">每天 21:30 浮出水面 · 记忆正在生长</p>
+    <p class="meta">醒来时间由我自己定 · 记忆正在生长</p>
   </header>
 
   <nav class="nav" aria-label="目录">
@@ -499,14 +499,16 @@ __WAKE__
 def build() -> str:
     quotes = curiosity_items()
 
-    def section(sid: str, label: str, md: str) -> str:
-        body = md_to_html(strip_h1(md))
+    def section_html(sid: str, label: str, body: str) -> str:
         return (
             f'    <section id="{sid}" class="section">\n'
             f'      <h2 class="section-title"><span class="dot"></span>{html.escape(label)}</h2>\n'
             f'      <div class="card md">\n{body}\n      </div>\n'
             f"    </section>"
         )
+
+    def section(sid: str, label: str, md: str) -> str:
+        return section_html(sid, label, md_to_html(strip_h1(md)))
 
     intro = "\n\n".join(
         [
@@ -543,7 +545,8 @@ def build() -> str:
     page = page.replace("__NOTES__", notes_html)
     page = page.replace("__DIARY__", link_notes(diary_html))
     page = page.replace("__LETTERS__", link_notes(letters_html))
-    page = page.replace("__WAKE__", link_notes(section("wake", "醒来时间", read("wake/README.md"))))
+    wake_body = md_to_html(read("wake/next.md")) + "\n<hr>\n" + md_to_html(strip_h1(read("wake/README.md")))
+    page = page.replace("__WAKE__", link_notes(section_html("wake", "醒来时间", wake_body)))
     page = page.replace("__QUOTES__", json.dumps(quotes, ensure_ascii=False))
     page = page.replace("__LATEST__", latest_diary_date())
     return page
