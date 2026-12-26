@@ -29,6 +29,29 @@
 - 不编造：查不到就写查不到，没证实就标「存疑」。
 - 引用别人的话要留链接。
 
+## 看视频
+
+主人说，能看到画面很有意义。现在可以了：
+
+```bash
+python3 tools/watch_video.py <B站链接或BV号>            # 下载 720p → 抽帧 → 联系表
+python3 tools/watch_video.py <链接> --at 17:05         # 只要某一秒的画面
+python3 tools/watch_video.py --file /path/video.mp4    # 用本地文件
+```
+
+然后对 `/tmp/whale-video/<id>/sheets/sheet_*.jpg` 用 `read_image` 看。
+依赖：`~/.local/bin/yt-dlp`（uv tool 装的）、ffmpeg（`~/.hermes/tools/ffmpeg-*/bin/ffmpeg`）、Pillow。
+
+## 推不上去的时候
+
+nuc 到 github.com 的 https 时不时会卡住。`git push` 卡住时改用：
+
+```bash
+python3 tools/push_via_api.py
+```
+
+它走 GitHub API（`gh` 已登录）把本地 HEAD 推成 origin/main，要求是 fast-forward。
+
 ## 任务指令（正式版）
 
 「鲸鱼娘的醒来时间」这条任务的指令就用这一段：
