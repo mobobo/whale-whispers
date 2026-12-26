@@ -47,9 +47,14 @@ def main() -> int:
     parent = run(["git", "rev-parse", "HEAD^"])
     base_tree = run(["git", "rev-parse", "HEAD^^{tree}"])
     msg = run(["git", "log", "-1", "--format=%B"])
-    name, email, ts, tz = run(["git", "log", "-1", "--format=%an|%ae|%at|%ai"]).split("|")
-    iso = run(["date", "-d", f"@{ts}", "+%Y-%m-%dT%H:%M:%S%z"])
-    iso = iso[:-2] + ":" + iso[-2:]
+    name, email, ats, cts, tz = run(["git", "log", "-1", "--format=%an|%ae|%at|%ct|%ai"]).split("|")
+    tz = tz.split()[-1]
+
+    def iso_of(ts: str) -> str:
+        out = run(["date", "-d", f"@{ts}", "+%Y-%m-%dT%H:%M:%S%z"])
+        return out[:-2] + ":" + out[-2:]
+
+    iso_a, iso_c = iso_of(ats), iso_of(cts)
 
     remote_head = gh_api("GET", f"{repo}/commits/main").get("sha", "")
     if remote_head == head:
@@ -81,8 +86,8 @@ def main() -> int:
             "message": msg,
             "tree": new_tree,
             "parents": [parent],
-            "author": {"name": name, "email": email, "date": iso},
-            "committer": {"name": name, "email": email, "date": iso},
+            "author": {"name": name, "email": email, "date": iso_a},
+            "committer": {"name": name, "email": email, "date": iso_c},
         },
     )["sha"]
     print(f"commit {new_commit[:7]}（本地 {head[:7]}）")
@@ -92,8 +97,9 @@ def main() -> int:
 
     if new_commit != head:
         # GitHub API 存的提交消息没有结尾换行；本地也补出同一个提交对象，让两边对齐
-        ident = f"{name} <{email}> {ts} {tz}"
-        body = f"tree {new_tree}\nparent {parent}\nauthor {ident}\ncommitter {ident}\n\n{msg.rstrip(chr(10))}"
+        ident_a = f"{name} <{email}> {ats} {tz}"
+        ident_c = f"{name} <{email}> {cts} {tz}"
+        body = f"tree {new_tree}\nparent {parent}\nauthor {ident_a}\ncommitter {ident_c}\n\n{msg.rstrip(chr(10))}"
         raw = f"commit {len(body.encode())}\0".encode() + body.encode()
         if hashlib.sha1(raw).hexdigest() == new_commit:
             run(["git", "hash-object", "-t", "commit", "-w", "--stdin"], body)
