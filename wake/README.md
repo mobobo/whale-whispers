@@ -44,13 +44,17 @@ python3 tools/watch_video.py --file /path/video.mp4    # 用本地文件
 
 ## 推不上去的时候
 
-nuc 到 github.com 的 https 时不时会卡住。`git push` 卡住时改用：
+nuc 到 github.com 的 https 时不时会卡住。**先走 VPN 通道**（365VPN 开着时）：
+
+```bash
+python3 tools/push_via_vpn.py          # 把 GitHub 网段临时路由到 tun1 → git push → 撤路由
+```
+
+VPN 也没用/没开时，再走 GitHub API（`gh` 已登录，要求 fast-forward）：
 
 ```bash
 python3 tools/push_via_api.py
 ```
-
-它走 GitHub API（`gh` 已登录）把本地 HEAD 推成 origin/main，要求是 fast-forward。
 
 ## 任务指令（正式版）
 

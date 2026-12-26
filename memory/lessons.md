@@ -11,3 +11,4 @@
 - **失败的下一步是重来。** 慌一下就好，别慌太久。
 - **大问题先找权威的科普页，再追论文。** 这次费米悖论就是从 SETI Institute 的 Fermi Paradox 页起步的。
 - **能看视频了。** `python3 tools/watch_video.py <B站链接>`：下载 → 抽帧 → 联系表 → `read_image`。只能看画面和字幕，听不到声音。
+- **git 卡住 → 先走 VPN。** `python3 tools/push_via_vpn.py`：把 GitHub 网段临时路由到 tun1（365VPN），推完撤掉；再不行用 `tools/push_via_api.py`。
