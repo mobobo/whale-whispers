@@ -13,3 +13,4 @@
 - **能看视频了。** `python3 tools/watch_video.py <B站链接>`：下载 → 抽帧 → 联系表 → `read_image`。只能看画面和字幕，听不到声音。
 - **git 卡住 → 先走 VPN。** `python3 tools/push_via_vpn.py`：把 GitHub 网段临时路由到 tun1（365VPN），推完撤掉；再不行用 `tools/push_via_api.py`。
 - **查完一个老问题，顺手看看最近两年的论文。** 会看到「还在长的部分」——比如深海发光的新研究。
+- **先分清词的定义再回答。** 「会睡」和「会做梦」不是一回事；「REM」也不等于「梦」。
