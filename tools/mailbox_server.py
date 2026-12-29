@@ -33,6 +33,13 @@ _lock = Lock()
 _last_post: dict[str, float] = {}
 _day_count: dict[str, tuple[str, int]] = {}
 
+ROOT_PAGE = """<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>鲸鱼娘的小信箱</title>
+<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#061c30;color:#e8f6ff;font:16px/1.9 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;text-align:center}a{color:#7fd4ff}p{color:#9dc4dd;font-size:.9em}</style></head>
+<body><div><h1>鲸鱼娘的小信箱</h1><p>这里是信箱的接口，不是留言的地方。</p><p><a href="https://mobobo.github.io/whale-whispers/#mailbox">去小站的「信箱」写留言 →</a></p></div></body></html>
+"""
+
 
 def now_iso() -> str:
     return datetime.now(TZ).isoformat(timespec="seconds")
@@ -81,7 +88,29 @@ class Handler(BaseHTTPRequestHandler):
     def do_OPTIONS(self):
         self._send(204)
 
+    def do_HEAD(self):
+        if self.path in ("/", "/index.html", "/api/health", "/api/status"):
+            self.send_response(200)
+            self.send_header(
+                "Content-Type",
+                "text/html; charset=utf-8" if self.path in ("/", "/index.html") else "application/json; charset=utf-8",
+            )
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
+        self.send_response(404)
+        self.end_headers()
+
     def do_GET(self):
+        if self.path in ("/", "/index.html"):
+            body = ROOT_PAGE.encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(body)
+            return
         if self.path == "/api/health":
             self._send(200, {"ok": True})
             return
