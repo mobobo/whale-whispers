@@ -48,7 +48,9 @@ def main() -> int:
             return 1
         hit["read"] = True
         save(msgs)
-        print(f"[{hit.get('ts')}] {hit.get('name') or '匿名'}：\n{hit.get('text', '')}")
+        target = hit.get("ref_label") or hit.get("ref") or ""
+        prefix = f"（针对：{target}）" if target else ""
+        print(f"[{hit.get('ts')}] {hit.get('name') or '匿名'}{prefix}：\n{hit.get('text', '')}")
         return 0
     if not msgs:
         print("信箱是空的。")
@@ -59,7 +61,9 @@ def main() -> int:
     for m in msgs_sorted:
         mark = "●" if not m.get("read") else "○"
         text = str(m.get("text", "")).replace("\n", " ")
-        print(f"{mark} {m.get('id')} [{m.get('ts')}] {m.get('name') or '匿名'}: {text[:120]}")
+        target = m.get("ref_label") or m.get("ref") or ""
+        target_s = f" → {target}" if target else ""
+        print(f"{mark} {m.get('id')} [{m.get('ts')}] {m.get('name') or '匿名'}{target_s}: {text[:120]}")
     return 0
 
 

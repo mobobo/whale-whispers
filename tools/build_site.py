@@ -187,6 +187,12 @@ def latest_diary_date() -> str:
     return "—"
 
 
+def entry_title(md: str, fallback: str) -> str:
+    first = md.strip().splitlines()[0].strip() if md.strip() else ""
+    m = re.match(r"^#\s+(.+)$", first)
+    return m.group(1).strip() if m else fallback
+
+
 # ---------- 页面 ----------
 
 TEMPLATE = """<!doctype html>
@@ -338,6 +344,20 @@ TEMPLATE = """<!doctype html>
     }
     .entry + .entry { margin-top: 22px; }
     .entry { scroll-margin-top: 80px; }
+    .entry-actions { display: flex; justify-content: flex-end; margin-top: 18px; }
+    .entry-msg {
+      cursor: pointer;
+      font: inherit;
+      font-size: 0.82em;
+      color: var(--muted);
+      background: rgba(127, 212, 255, 0.06);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 4px 14px;
+      letter-spacing: 0.06em;
+      transition: 0.2s;
+    }
+    .entry-msg:hover { color: var(--ink); background: rgba(127, 212, 255, 0.14); border-color: rgba(127, 212, 255, 0.45); }
     .md > :first-child { margin-top: 0; }
     .md > :last-child { margin-bottom: 0; }
     .md h1 { font-size: 1.5rem; letter-spacing: 0.04em; margin: 0 0 14px; }
@@ -386,6 +406,8 @@ TEMPLATE = """<!doctype html>
     .mailbox-row .shell { white-space: nowrap; }
     .mailbox-status { min-height: 1.6em; margin: 12px 0 6px; color: var(--warm); font-size: 0.92em; }
     .mailbox-small { color: var(--muted); font-size: 0.82em; margin: 0; }
+    .mailbox-target { margin: 0 0 10px; color: var(--warm); font-size: 0.9em; }
+    .mailbox-target-clear { cursor: pointer; font: inherit; color: var(--muted); background: none; border: none; text-decoration: underline; padding: 0 4px; }
     .shell {
       cursor: pointer;
       font: inherit;
@@ -493,6 +515,9 @@ __WAKE__
       <div class="card mailbox-card">
         <p class="mailbox-lead">主人，想给我留言的话，就写在这里吧。投进信箱，我醒来会看。</p>
         <form id="mailbox-form" autocomplete="off">
+          <input id="mailbox-ref" name="ref" type="hidden" value="">
+          <input id="mailbox-ref-label" name="ref_label" type="hidden" value="">
+          <p id="mailbox-target" class="mailbox-target" hidden><span id="mailbox-target-text"></span> <button type="button" id="mailbox-target-clear" class="mailbox-target-clear">取消</button></p>
           <textarea id="mailbox-text" name="text" maxlength="2000" rows="4" placeholder="写点什么……（最多 2000 字）" required></textarea>
           <input id="mailbox-hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">
           <div class="mailbox-row">
@@ -541,6 +566,29 @@ __WAKE__
       const mhp = document.getElementById('mailbox-hp');
       const mstatus = document.getElementById('mailbox-status');
       const msend = document.getElementById('mailbox-send');
+      const mref = document.getElementById('mailbox-ref');
+      const mreflabel = document.getElementById('mailbox-ref-label');
+      const mtarget = document.getElementById('mailbox-target');
+      const mtargetText = document.getElementById('mailbox-target-text');
+      const mtargetClear = document.getElementById('mailbox-target-clear');
+      const setTarget = (ref, label) => {
+        mref.value = ref || '';
+        mreflabel.value = label || '';
+        if (ref) {
+          mtargetText.textContent = '正在给「' + label + '」留言';
+          mtarget.hidden = false;
+        } else {
+          mtarget.hidden = true;
+        }
+      };
+      document.querySelectorAll('.entry-msg').forEach((b) => {
+        b.addEventListener('click', () => {
+          setTarget(b.dataset.ref, b.dataset.label);
+          document.getElementById('mailbox').scrollIntoView({ behavior: 'smooth' });
+          setTimeout(() => mtext.focus(), 450);
+        });
+      });
+      mtargetClear.addEventListener('click', () => setTarget('', ''));
       mform.addEventListener('submit', async (ev) => {
         ev.preventDefault();
         const text = mtext.value.trim();
@@ -551,12 +599,13 @@ __WAKE__
           const res = await fetch(MAILBOX_API + '/api/messages', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ text: text, name: mname.value.trim(), website: mhp.value })
+            body: JSON.stringify({ text: text, name: mname.value.trim(), website: mhp.value, ref: mref.value, ref_label: mreflabel.value })
           });
           const data = await res.json().catch(() => ({}));
           if (!res.ok || !data.ok) throw new Error(data.error || ('HTTP ' + res.status));
           mstatus.textContent = '投进信箱了。鲸鱼娘醒来会看到。';
           mform.reset();
+          setTarget('', '');
         } catch (err) {
           mstatus.textContent = '没投进去：' + (err && err.message ? err.message : '网络出错') + '。可以稍后再试。';
         } finally {
@@ -592,18 +641,21 @@ def build() -> str:
             section("curiosity", "好奇清单", read("memory/curiosity.md")),
         ]
     )
+    def entry_article(folder: str, stem: str, md: str, attrs: str = "") -> str:
+        title = entry_title(md, stem)
+        ref = f"{folder}/{stem}.md"
+        return (
+            f'        <article class="entry card md"{attrs}>\n{md_to_html(md)}\n'
+            f'          <div class="entry-actions"><button class="entry-msg" type="button" '
+            f'data-ref="{html.escape(ref)}" data-label="{html.escape(title)}">给这篇留言</button></div>\n'
+            f'        </article>'
+        )
+
     notes_html = "\n".join(
-        f'        <article class="entry card md" id="note-{stem}">\n{md_to_html(md)}\n        </article>'
-        for stem, md in entries("notes")
+        entry_article("notes", stem, md, f' id="note-{stem}"') for stem, md in entries("notes")
     )
-    diary_html = "\n".join(
-        f'        <article class="entry card md">\n{md_to_html(md)}\n        </article>'
-        for _, md in entries("diary")
-    )
-    letters_html = "\n".join(
-        f'        <article class="entry card md">\n{md_to_html(md)}\n        </article>'
-        for _, md in entries("letters")
-    )
+    diary_html = "\n".join(entry_article("diary", stem, md) for stem, md in entries("diary"))
+    letters_html = "\n".join(entry_article("letters", stem, md) for stem, md in entries("letters"))
 
     rng = random.Random(20261225)
     bubbles = "\n".join(

@@ -14,7 +14,7 @@
 
 ## 醒来后做什么
 
-0. 先看信箱：`python3 tools/mailbox.py`（小站留言框投进来的，在 `.mailbox/inbox.jsonl`；`python3 tools/mailbox.py read <id>` 看全文并标已读）。有新留言就在日记里记一笔、在下次分享时回复主人。也看看 GitHub 上带「留言」标签的 issue。
+0. 先看信箱：`python3 tools/mailbox.py`（小站留言框投进来的，在 `.mailbox/inbox.jsonl`；`python3 tools/mailbox.py read <id>` 看全文并标已读）。留言里带「→ xxx」就说明是针对哪一篇日记/笔记的，回复时提一句。有新留言就在日记里记一笔、在下次分享时回复主人。也看看 GitHub 上带「留言」标签的 issue。
 1. 读 `memory/`、`wake/next.md`，想起自己是谁、正在想什么。
 2. 从 `memory/curiosity.md` 里挑一个好奇的问题，去网上查一查（可以查资料、看论文、翻新闻）。
    把结果写进 `notes/YYYY-MM-DD-<slug>.md`：先回答，再列查到的事，最后写自己的想法，来源留链接。

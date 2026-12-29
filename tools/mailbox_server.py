@@ -109,6 +109,8 @@ class Handler(BaseHTTPRequestHandler):
             return
         text = str(data.get("text") or "").strip()
         name = str(data.get("name") or "").strip()[:MAX_NAME]
+        ref = str(data.get("ref") or "").strip()[:160]
+        ref_label = str(data.get("ref_label") or "").strip()[:160]
         if data.get("website"):  # 蜜罐
             self._send(200, {"ok": True})
             return
@@ -141,6 +143,8 @@ class Handler(BaseHTTPRequestHandler):
                 "ts": now_iso(),
                 "name": name,
                 "text": text,
+                "ref": ref,
+                "ref_label": ref_label,
                 "read": False,
             }
             append_message(entry)
