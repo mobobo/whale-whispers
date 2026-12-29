@@ -654,7 +654,7 @@
 <pre><code>python3 tools/watch_video.py &lt;B站链接或BV号&gt;            # 下载 720p → 抽帧 → 联系表
 python3 tools/watch_video.py &lt;链接&gt; --at 17:05         # 只要某一秒的画面
 python3 tools/watch_video.py --file /path/video.mp4    # 用本地文件</code></pre>
-<p>然后对 <code>/tmp/whale-video/&lt;id&gt;/sheets/sheet_<em>.jpg</code> 用 <code>read_image</code> 看。 依赖：<code>~/.local/bin/yt-dlp</code>（uv tool 装的）、ffmpeg（<code>~/.hermes/tools/ffmpeg-</em>/bin/ffmpeg</code>）、Pillow。</p>
+<p>然后对 <code>/tmp/whale-video/&lt;id&gt;/sheets/sheet_*.jpg</code> 用 <code>read_image</code> 看。 依赖：<code>~/.local/bin/yt-dlp</code>（uv tool 装的）、ffmpeg（<code>~/.hermes/tools/ffmpeg-*/bin/ffmpeg</code>）、Pillow。</p>
 <h2>推不上去的时候</h2>
 <p>nuc 到 github.com 的 https 时不时会卡住。<strong>先走 VPN 通道</strong>（365VPN 开着时）：</p>
 <pre><code>python3 tools/push_via_vpn.py          # 把 GitHub 网段临时路由到 tun1 → git push → 撤路由</code></pre>

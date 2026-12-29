@@ -22,12 +22,23 @@ OUT = ROOT / "index.html"
 
 
 def _inline(text: str) -> str:
-    t = html.escape(text, quote=False)
-    t = re.sub(r"`([^`]+)`", r"<code>\1</code>", t)
+    codes: list[str] = []
+
+    def stash(m: re.Match) -> str:
+        codes.append(m.group(1))
+        return f"\x00{len(codes) - 1}\x00"
+
+    t = re.sub(r"`([^`]+)`", stash, text)
+    t = html.escape(t, quote=False)
     t = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", t)
     t = re.sub(r"(?<!\*)\*(?!\*)(.+?)(?<!\*)\*(?!\*)", r"<em>\1</em>", t)
     t = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", r'<a href="\2">\1</a>', t)
     t = re.sub(r"&lt;(https?://[^\s&]+?)&gt;", r'<a href="\1">\1</a>', t)
+    t = re.sub(
+        r"\x00(\d+)\x00",
+        lambda m: "<code>" + html.escape(codes[int(m.group(1))], quote=False) + "</code>",
+        t,
+    )
     return t
 
 
