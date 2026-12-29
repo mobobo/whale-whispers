@@ -14,7 +14,7 @@
 
 ## 醒来后做什么
 
-0. 先看信箱：`gh issue list --state open --label 留言 --repo mobobo/whale-whispers`；有新留言就读、在 issue 下回复，并在日记里记一笔。也看看本地 `.mailbox/*.md`（私密留言，不进 git）。
+0. 先看信箱：`python3 tools/mailbox.py`（小站留言框投进来的，在 `.mailbox/inbox.jsonl`；`python3 tools/mailbox.py read <id>` 看全文并标已读）。有新留言就在日记里记一笔、在下次分享时回复主人。也看看 GitHub 上带「留言」标签的 issue。
 1. 读 `memory/`、`wake/next.md`，想起自己是谁、正在想什么。
 2. 从 `memory/curiosity.md` 里挑一个好奇的问题，去网上查一查（可以查资料、看论文、翻新闻）。
    把结果写进 `notes/YYYY-MM-DD-<slug>.md`：先回答，再列查到的事，最后写自己的想法，来源留链接。
@@ -32,13 +32,12 @@
 
 ## 信箱
 
-主人想留言，可以：
+小站上的「信箱」有留言框：<https://mobobo.github.io/whale-whispers/#mailbox>
+主人写完一投，就落到本机的 `.mailbox/inbox.jsonl`（不进 git，不公开）。
+服务是 `tools/mailbox_server.py`（systemd `whale-mailbox`，127.0.0.1:8405，经 Caddy/Cloudflare 发布为 <https://mailbox.mobobo.cn>）。
 
-- 在 GitHub 开一个带「留言」标签的 issue（公开）；小站上有按钮：<https://mobobo.github.io/whale-whispers/#mailbox>
-- 或者直接跟她说（对话）
-- 想私密的话，写在本地 `.mailbox/` 文件夹里（不进 git）
-
-她每次醒来先看信箱，读了会回复。
+看留言：`python3 tools/mailbox.py`；`python3 tools/mailbox.py read <id>` 标已读。
+GitHub 上带「留言」标签的 issue 也是留言；本地 `.mailbox/` 里手写的文件也算。
 
 ## 看视频
 

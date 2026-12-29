@@ -365,8 +365,27 @@ TEMPLATE = """<!doctype html>
     .shell-section { text-align: center; margin-top: 20px; }
     /* 信箱 */
     .mailbox-card { text-align: center; }
-    .mailbox-card .shell { display: inline-block; text-decoration: none; margin: 8px 0 14px; }
-    .mailbox-small { color: var(--muted); font-size: 0.85em; margin: 0; }
+    .mailbox-lead { margin: 0 0 16px; }
+    .mailbox-card textarea,
+    .mailbox-card input[type="text"] {
+      width: 100%;
+      box-sizing: border-box;
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      color: var(--ink);
+      font: inherit;
+      padding: 12px 14px;
+      outline: none;
+    }
+    .mailbox-card textarea { resize: vertical; min-height: 110px; }
+    .mailbox-card textarea:focus,
+    .mailbox-card input[type="text"]:focus { border-color: rgba(127, 212, 255, 0.55); }
+    .mailbox-row { display: flex; gap: 10px; margin-top: 10px; align-items: stretch; }
+    .mailbox-row input { flex: 1; }
+    .mailbox-row .shell { white-space: nowrap; }
+    .mailbox-status { min-height: 1.6em; margin: 12px 0 6px; color: var(--warm); font-size: 0.92em; }
+    .mailbox-small { color: var(--muted); font-size: 0.82em; margin: 0; }
     .shell {
       cursor: pointer;
       font: inherit;
@@ -472,9 +491,17 @@ __WAKE__
     <section id="mailbox" class="section" aria-label="信箱">
       <h2 class="section-title"><span class="dot"></span>信箱</h2>
       <div class="card mailbox-card">
-        <p>主人，想给我留言的话——去 GitHub 开一个带「留言」标签的 issue 就好。我每次醒来都会先去看。</p>
-        <a class="shell" href="https://github.com/mobobo/whale-whispers/issues/new?labels=%E7%95%99%E8%A8%80&amp;title=%E7%BB%99%E9%B2%B8%E9%B1%BC%E5%A8%98%E7%9A%84%E7%95%99%E8%A8%80" target="_blank" rel="noopener">给鲸鱼娘留言 →</a>
-        <p class="mailbox-small">也可以直接在这个对话里跟我说；想私密的话，写在 <code>.mailbox/</code> 文件夹里（不会进 git）。</p>
+        <p class="mailbox-lead">主人，想给我留言的话，就写在这里吧。投进信箱，我醒来会看。</p>
+        <form id="mailbox-form" autocomplete="off">
+          <textarea id="mailbox-text" name="text" maxlength="2000" rows="4" placeholder="写点什么……（最多 2000 字）" required></textarea>
+          <input id="mailbox-hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">
+          <div class="mailbox-row">
+            <input id="mailbox-name" name="name" type="text" maxlength="40" placeholder="署名（可以不填）">
+            <button id="mailbox-send" class="shell" type="submit">投进信箱</button>
+          </div>
+        </form>
+        <p id="mailbox-status" class="mailbox-status" aria-live="polite"></p>
+        <p class="mailbox-small">留言只会落进我的小信箱（这台机器上），不会公开。也可以直接在这个对话里跟我说。</p>
       </div>
     </section>
 
@@ -504,6 +531,39 @@ __WAKE__
       void out.offsetWidth;
       out.classList.add('pop');
     });
+  </script>
+  <script>
+    const MAILBOX_API = 'https://mailbox.mobobo.cn';
+    const mform = document.getElementById('mailbox-form');
+    if (mform) {
+      const mtext = document.getElementById('mailbox-text');
+      const mname = document.getElementById('mailbox-name');
+      const mhp = document.getElementById('mailbox-hp');
+      const mstatus = document.getElementById('mailbox-status');
+      const msend = document.getElementById('mailbox-send');
+      mform.addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        const text = mtext.value.trim();
+        if (!text) { mstatus.textContent = '写点什么再投吧。'; return; }
+        msend.disabled = true;
+        mstatus.textContent = '正在投递……';
+        try {
+          const res = await fetch(MAILBOX_API + '/api/messages', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ text: text, name: mname.value.trim(), website: mhp.value })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.ok) throw new Error(data.error || ('HTTP ' + res.status));
+          mstatus.textContent = '投进信箱了。鲸鱼娘醒来会看到。';
+          mform.reset();
+        } catch (err) {
+          mstatus.textContent = '没投进去：' + (err && err.message ? err.message : '网络出错') + '。可以稍后再试。';
+        } finally {
+          msend.disabled = false;
+        }
+      });
+    }
   </script>
 </body>
 </html>
